@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>AnimeFlix — Movies & Anime</title>
+<style>
+:root{--bg:#090b12;--panel:#141824;--muted:#aab2c5;--text:#f7f8fc;--red:#ff3155;--line:#252c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090b12ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;gap:14px}
+.logo{font-weight:900;font-size:21px;letter-spacing:-.8px;white-space:nowrap}.logo span{color:var(--red)}
+.search{min-width:0;flex:1;background:#171d2a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:white;outline:none}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--red);color:white;font-weight:700;cursor:pointer}
+.hero{padding:30px 18px 26px;background:linear-gradient(90deg,#090b12 0%,#090b12d9 50%,#090b1260),radial-gradient(ellipse at 80% 20%,#6b183b 0%,#22204c 38%,#101523 75%);min-height:245px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{color:#ff9aab;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(30px,8vw,48px);line-height:1.05;margin:8px 0}.hero p{max-width:540px;color:#d1d5e0;margin:4px 0 16px}
+.tabs{display:flex;gap:8px;padding:16px 16px 4px;overflow:auto}.tab{background:#171d2a;color:#dce1ed;border:1px solid var(--line);white-space:nowrap}.tab.active{background:var(--red);border-color:var(--red);color:white}
+main{padding:10px 16px 40px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0 12px}.sectionhead h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.poster{height:150px;display:flex;align-items:end;padding:12px;background:linear-gradient(145deg,#3b1646,#142b48 55%,#10131d);position:relative}
+.poster.anime{background:linear-gradient(145deg,#71314d,#32265d 55%,#131b32)}
+.poster.demo{background:linear-gradient(145deg,#27504e,#1b3150 55%,#10131d)}
+.poster b{font-size:13px;text-shadow:0 2px 8px #000}
+.cardbody{padding:11px}.cardbody h3{font-size:14px;margin:0 0 3px}.cardbody p{font-size:12px;color:var(--muted);margin:0 0 10px}.cardbody button{width:100%;padding:9px}
+.adbox{margin:22px 0;background:#101522;border:1px dashed #46506a;border-radius:12px;text-align:center;padding:16px;color:#aab2c5;font-size:12px}
+.notice{background:#241e13;border:1px solid #65502a;color:#f4dca8;border-radius:12px;padding:12px;font-size:12px;margin:16px 0}
+.upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:14px}
+.upload input{max-width:100%;color:var(--muted);font-size:12px}
+footer{border-top:1px solid var(--line);padding:20px 16px;color:var(--muted);font-size:12px}
+dialog{width:min(94vw,760px);border:1px solid var(--line);border-radius:16px;background:#101522;color:white;padding:14px}
+dialog::backdrop{background:#000c}.playerhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.playerhead h3{margin:0;font-size:16px}
+video{width:100%;max-height:65vh;background:#000;border-radius:10px}.close{background:#293247}
+.empty{padding:22px;text-align:center;color:var(--muted);grid-column:1/-1}
+@media(min-width:650px){main,.tabs{max-width:1050px;margin:auto}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.poster{height:190px}.hero{padding-left:max(24px,calc((100vw - 1018px)/2))}}
+</style>
+</head>
+<body>
+<header><div class="logo">ANIME<span>FLIX</span></div><input id="search" class="search" type="search" placeholder="Search movies or anime…" aria-label="Search titles"></header>
+<section class="hero"><div class="eyebrow">Your screen. Your stories.</div><h1>Movies &amp; Anime<br>in one place.</h1><p>Discover independent films, original stories and anime made by creators.</p><button onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">Explore library</button></section>
+<nav class="tabs" aria-label="Categories"><button class="tab active" data-filter="All">All</button><button class="tab" data-filter="Movies">Movies</button><button class="tab" data-filter="Anime">Anime</button><button class="tab" data-filter="My uploads">My uploads</button></nav>
+<main id="library">
+<div class="sectionhead"><h2 id="heading">Featured titles</h2><span class="muted" id="count"></span></div>
+<div class="grid" id="grid"></div>
+<div class="adbox"><b>Advertisement space</b><br>When your site is public, replace this placeholder with an ad network's approved ad code. Ads are not active yet.</div>
+<div class="sectionhead"><h2>Add your own video</h2><span class="muted">Admin demo</span></div>
+<div class="upload"><input id="file" type="file" accept="video/*"><input id="title" type="text" placeholder="Video title" style="flex:1;min-width:140px;background:#171d2a;border:1px solid var(--line);border-radius:9px;padding:10px;color:white"><select id="category" style="background:#171d2a;color:white;border:1px solid var(--line);border-radius:9px;padding:10px"><option>Movies</option><option>Anime</option></select><button id="add">Add video</button></div>
+<div class="notice">Only upload videos you created, have a licence to distribute, or are legally permitted to share. This first version stores selected videos only in this browser session; it does not upload them to a public server or provide permanent storage.</div>
+</main>
+<footer>© <span id="year"></span> AnimeFlix · Independent streaming demo. Demo film: Big Buck Bunny, © Blender Foundation, licensed under Creative Commons Attribution 3.0. <a href="https://www.bigbuckbunny.org/" target="_blank" rel="noopener" style="color:#ff9aab">Film details</a>.</footer>
+<dialog id="player"><div class="playerhead"><h3 id="playingTitle">Now playing</h3><button class="close" id="close">Close</button></div><video id="video" controls playsinline></video><p class="muted" id="playerNote">Use only content you have permission to stream.</p></dialog>
+<script>
+const demo=[
+ {id:1,title:"Big Buck Bunny",category:"Movies",desc:"Open-licensed animated short · Demo",kind:"demo",src:"https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"},
+ {id:2,title:"Your Original Anime",category:"Anime",desc:"Add your own licensed anime video",kind:"anime",src:""},
+ {id:3,title:"Indie Movie Night",category:"Movies",desc:"Your next licensed movie goes here",kind:"",src:""},
+ {id:4,title:"Anime Creator Spotlight",category:"Anime",desc:"Showcase independent creators",kind:"anime",src:""}
+];
+let items=[...demo],active="All",nextId=10,urls=[];
+const grid=document.getElementById("grid"),search=document.getElementById("search");
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const shown=items.filter(x=>(active==="All"||(active==="My uploads"?x.uploaded:x.category===active))&&(x.title.toLowerCase().includes(q)||x.desc.toLowerCase().includes(q)));
+ document.getElementById("heading").textContent=active==="All"?"Featured titles":active;
+ document.getElementById("count").textContent=shown.length+" titles";
+ grid.innerHTML="";
+ if(!shown.length){grid.innerHTML='<div class="empty">No titles found. Try another search or add a video.</div>';return}
+ shown.forEach(x=>{
+  const card=document.createElement("article");card.className="card";
+  const poster=document.createElement("div");poster.className="poster "+(x.category==="Anime"?"anime":x.kind==="demo"?"demo":"");
+  const label=document.createElement("b");label.textContent=x.category.toUpperCase();poster.append(label);
+  const body=document.createElement("div");body.className="cardbody";
+  const h=document.createElement("h3");h.textContent=x.title;
+  const p=document.createElement("p");p.textContent=x.desc;
+  const btn=document.createElement("button");btn.textContent=x.src?"▶ Play":"Add a video to play";btn.disabled=!x.src;btn.style.opacity=x.src?"1":".55";btn.onclick=()=>play(x);
+  body.append(h,p,btn);card.append(poster,body);grid.append(card);
+ });
+}
+function play(x){document.getElementById("playingTitle").textContent=x.title;const v=document.getElementById("video");v.src=x.src;document.getElementById("playerNote").textContent=x.uploaded?"Local preview only — this file is not publicly hosted.":"Demo video. Check the licence before publishing.";document.getElementById("player").showModal();v.play().catch(()=>{});}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");active=b.dataset.filter;render()}));
+search.addEventListener("input",render);
+document.getElementById("add").addEventListener("click",()=>{
+ const f=document.getElementById("file").files[0],title=document.getElementById("title").value.trim(),category=document.getElementById("category").value;
+ if(!f||!title){alert("Choose a video and enter its title.");return}
+ if(!f.type.startsWith("video/")){alert("Please choose a video file.");return}
+ const url=URL.createObjectURL(f);urls.push(url);
+ items.unshift({id:nextId++,title,category,desc:"Your upload · Local preview",src:url,uploaded:true});
+ document.getElementById("file").value="";document.getElementById("title").value="";
+ active="My uploads";document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.filter===active));render();
+});
+document.getElementById("close").addEventListener("click",()=>{document.getElementById("video").pause();document.getElementById("video").removeAttribute("src");document.getElementById("video").load();document.getElementById("player").close()});
+document.getElementById("player").addEventListener("click",e=>{if(e.target.id==="player")document.getElementById("close").click()});
+document.getElementById("year").textContent=new Date().getFullYear();render();
+</script>
+</body>
+</html>
